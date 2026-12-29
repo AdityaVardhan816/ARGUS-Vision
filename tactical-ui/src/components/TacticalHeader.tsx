@@ -70,8 +70,8 @@ export function TacticalHeader({
               {sseConnected ? 'KAFKA · SSE LIVE' : 'SYNCING'}
             </span>
           </div>
-          <p className="hidden xl:block text-[10px] font-mono tracking-wider text-slate-400 truncate">
-            KAGGLE + VISDRONE ONNX PERCEPTION · KALMAN-IOU · HOMOGRAPHY C2
+          <p className="hidden 2xl:block text-[10px] font-mono tracking-wider text-slate-400 whitespace-nowrap">
+            KAGGLE + VISDRONE ONNX · KALMAN-IOU · HOMOGRAPHY C2
           </p>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function TacticalHeader({
       {/* Center: Framer Motion Segmented Workspace Pill */}
       <nav
         aria-label="Workspace Navigation"
-        className="flex items-center p-1 rounded-lg bg-[#04070f] border border-white/[0.08]"
+        className="flex items-center p-1 rounded-lg bg-[#04070f] border border-white/[0.08] shrink-0"
       >
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -88,7 +88,7 @@ export function TacticalHeader({
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              className={`relative px-3.5 py-1.5 text-[11px] font-mono tracking-wider rounded-md transition-colors cursor-pointer ${
+              className={`relative px-3 py-1.5 text-[11px] font-mono tracking-wider rounded-md whitespace-nowrap transition-colors cursor-pointer ${
                 isActive ? 'text-[#04070f] font-semibold' : 'text-slate-400 hover:text-slate-100'
               }`}
             >
@@ -111,14 +111,14 @@ export function TacticalHeader({
       </nav>
 
       {/* Right: Compact KPI Strip + UTC Chronometer */}
-      <div className="flex items-center gap-2.5 font-mono text-[11px]">
-        <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0a1120] border border-white/[0.07]">
+      <div className="flex items-center gap-2 font-mono text-[11px] shrink-0 whitespace-nowrap">
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0a1120] border border-white/[0.07]">
           <Activity className="w-3.5 h-3.5 text-cyan-400" />
           <span className="text-slate-400">SENSORS</span>
           <span className="text-white font-semibold">{stats?.active_cameras ?? 4}</span>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0a1120] border border-white/[0.07]">
+        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0a1120] border border-white/[0.07]">
           <Cpu className="w-3.5 h-3.5 text-emerald-400" />
           <span className="text-slate-400">LATENCY</span>
           <span className="text-emerald-300 font-semibold tabular-nums">
@@ -126,9 +126,9 @@ export function TacticalHeader({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-rose-950/25 border border-rose-500/30">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-950/25 border border-rose-500/30">
           <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-          <span className="text-rose-200/80 hidden xl:inline">OPEN ALERTS</span>
+          <span className="text-rose-200/80 hidden xl:inline">ALERTS</span>
           <span className="text-rose-300 font-bold tabular-nums">{stats?.open_alerts ?? 0}</span>
         </div>
 
