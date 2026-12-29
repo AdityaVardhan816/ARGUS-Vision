@@ -1,0 +1,52 @@
+cameras:
+  - camera_id: "CAM-DEL-01"
+    name: "NCR Perimeter North"
+    sector: "DELHI-NORTH"
+    lat: 28.7041
+    lng: 77.1025
+    heading_deg: 45.0
+    source: "directory://data/demo_feeds/CAM-DEL-01"
+    width: 640
+    height: 360
+    homography_src: [[0, 360], [640, 360], [640, 120], [0, 120]]
+    homography_dst: [[28.7036, 77.1019], [28.7036, 77.1031], [28.7052, 77.1034], [28.7052, 77.1016]]
+    geofence_polygon: [[28.7045, 77.1021], [28.7051, 77.1021], [28.7051, 77.1030], [28.7045, 77.1030]]
+
+  - camera_id: "CAM-LADH-02"
+    name: "High-Altitude Pass Ridge"
+    sector: "NORTHERN-SECTOR"
+    lat: 34.1526
+    lng: 77.5771
+    heading_deg: 15.0
+    source: "directory://data/demo_feeds/CAM-LADH-02"
+    width: 640
+    height: 360
+    homography_src: [[0, 360], [640, 360], [640, 120], [0, 120]]
+    homography_dst: [[34.1520, 77.5764], [34.1520, 77.5778], [34.1538, 77.5782], [34.1538, 77.5760]]
+    geofence_polygon: [[34.1527, 77.5767], [34.1536, 77.5767], [34.1536, 77.5776], [34.1527, 77.5776]]
+
+  - camera_id: "CAM-MUM-03"
+    name: "West Coast Harbor Channel"
+    sector: "MARITIME-WEST"
+    lat: 18.9220
+    lng: 72.8347
+    heading_deg: 260.0
+    source: "directory://data/demo_feeds/CAM-MUM-03"
+    width: 640
+    height: 360
+    homography_src: [[0, 360], [640, 360], [640, 120], [0, 120]]
+    homography_dst: [[18.9214, 72.8340], [18.9214, 72.8354], [18.9230, 72.8358], [18.9230, 72.8336]]
+    geofence_polygon: [[18.9221, 72.8343], [18.9229, 72.8343], [18.9229, 72.8352], [18.9221, 72.8352]]
+
+  - camera_id: "CAM-BLR-04"
+    name: "UAV Test Range Pad"
+    sector: "AIRSPACE-SOUTH"
+    lat: 13.1986
+    lng: 77.7066
+    heading_deg: 110.0
+    source: "directory://data/demo_feeds/CAM-BLR-04"
+    width: 640
+    height: 360
+    homography_src: [[0, 360], [640, 360], [640, 120], [0, 120]]
+    homography_dst: [[13.1980, 77.7060], [13.1980, 77.7072], [13.1995, 77.7076], [13.1995, 77.7056]]
+    geofence_polygon: [[13.1986, 77.7063], [13.1993, 77.7063], [13.1993, 77.7071], [13.1986, 77.7071]]

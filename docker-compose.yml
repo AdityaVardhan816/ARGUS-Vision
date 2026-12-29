@@ -1,0 +1,65 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  control-plane-api:
+    build: ./control-plane-api
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CONTROL_PLANE_PORT: "4100"
+    ports:
+      - "4100:4100"
+
+  vision-engine:
+    build: ./vision-engine
+    depends_on:
+      kafka:
+        condition: service_healthy
+      control-plane-api:
+        condition: service_started
+    environment:
+      ARGUS_ENV: production
+      ARGUS_AUTOSTART: "true"
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CONTROL_PLANE_URL: http://control-plane-api:4100
+      TARGET_FPS: "12"
+    ports:
+      - "8200:8200"
+
+  tactical-ui:
+    build: ./tactical-ui
+    depends_on:
+      - vision-engine
+      - control-plane-api
+    ports:
+      - "8080:80"

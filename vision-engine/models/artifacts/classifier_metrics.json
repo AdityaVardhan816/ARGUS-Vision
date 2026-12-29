@@ -1,0 +1,41 @@
+{
+  "arch": "resnet18",
+  "num_classes": 6,
+  "classes": [
+    "person",
+    "tactical_vehicle",
+    "truck_cargo",
+    "two_wheeler",
+    "uav_drone",
+    "vehicle"
+  ],
+  "best_val_acc": 0.7931,
+  "epochs": 4,
+  "history": [
+    {
+      "epoch": 1.0,
+      "train_loss": 0.8826903598910605,
+      "train_acc": 0.6876654314452091,
+      "val_acc": 0.728448275862069
+    },
+    {
+      "epoch": 2.0,
+      "train_loss": 0.5030640243158699,
+      "train_acc": 0.8237162519851774,
+      "val_acc": 0.7931034482758621
+    },
+    {
+      "epoch": 3.0,
+      "train_loss": 0.39315554450718165,
+      "train_acc": 0.8708311275807306,
+      "val_acc": 0.7543103448275862
+    },
+    {
+      "epoch": 4.0,
+      "train_loss": 0.3756117803069761,
+      "train_acc": 0.8718898888300688,
+      "val_acc": 0.5905172413793104
+    }
+  ],
+  "onnx_path": "models\\artifacts\\argus_resnet18.onnx"
+}

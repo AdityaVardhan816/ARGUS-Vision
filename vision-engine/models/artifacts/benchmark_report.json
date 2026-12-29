@@ -1,0 +1,19 @@
+{
+  "fp32": {
+    "path": "models\\artifacts\\argus_resnet18.onnx",
+    "size_kb": 43661.0,
+    "p50_ms": 14.83,
+    "p95_ms": 17.56,
+    "mean_ms": 14.9,
+    "fps": 67.1
+  },
+  "int8": {
+    "path": "models\\artifacts\\argus_resnet18_int8.onnx",
+    "size_kb": 10968.9,
+    "p50_ms": 19.14,
+    "p95_ms": 26.8,
+    "mean_ms": 20.24,
+    "fps": 49.4,
+    "logit_mae_vs_fp32": 0.11117
+  }
+}

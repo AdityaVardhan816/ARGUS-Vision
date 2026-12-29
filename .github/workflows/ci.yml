@@ -1,0 +1,69 @@
+name: ARGUS-Vision CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  vision-engine-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vision-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+      - name: Lint (ruff)
+        run: ruff check src scripts tests
+      - name: Type check (mypy)
+        run: mypy src
+      - name: Run unit, ONNX export, INT8 quantization, and FastAPI E2E tests
+        run: pytest -v
+
+  control-plane-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: control-plane-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: control-plane-api/package-lock.json
+      - name: Install & verify NestJS API
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm test
+          npm run test:e2e
+
+  tactical-ui-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tactical-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: tactical-ui/package-lock.json
+      - name: Build React Tactical HUD
+        run: |
+          npm ci
+          npm run build
