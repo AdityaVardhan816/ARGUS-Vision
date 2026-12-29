@@ -1,25 +1,102 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    background-color: #050912;
-    color: #f2efe6;
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  :root {
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+
+  body {
+    background-color: #04070f;
+    color: #e8ecf4;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Precision obsidian glass surface */
+.hud-glass {
+  background: linear-gradient(160deg, rgba(12, 19, 34, 0.86) 0%, rgba(6, 10, 20, 0.92) 100%);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .tactical-grid {
   background-image:
-    linear-gradient(to right, rgba(26, 34, 51, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(26, 34, 51, 0.45) 1px, transparent 1px);
-  background-size: 40px 40px;
+    radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.06) 0%, transparent 72%),
+    linear-gradient(to right, rgba(30, 41, 59, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.32) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
 }
 
 .scanline {
   background: linear-gradient(
     to bottom,
     transparent 50%,
-    rgba(0, 212, 255, 0.025) 51%
+    rgba(34, 211, 238, 0.028) 51%
   );
   background-size: 100% 4px;
+}
+
+@keyframes radar-beam-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hud-scan-vertical {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-beam-sweep 6s linear infinite;
+}
+
+.animate-hud-scan {
+  animation: hud-scan-vertical 5.5s ease-in-out infinite;
+}
+
+/* Custom sleek obsidian scrollbars replacing native bright bars */
+.hud-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.hud-scroll::-webkit-scrollbar-track {
+  background: rgba(6, 10, 20, 0.4);
+}
+
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.22);
+  border-radius: 9999px;
+}
+
+.hud-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
 }

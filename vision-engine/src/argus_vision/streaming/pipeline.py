@@ -24,51 +24,68 @@ _SEVERITY_COLOR = {
 
 
 def draw_tactical_overlay(frame_bgr: np.ndarray, event: FrameInferenceEvent) -> np.ndarray:
-    """Render tactical HUD overlays, bounding boxes, velocity arrows, and latency telemetry."""
+    """Render clean corner reticles, prioritized non-overlapping labels, and motion vectors."""
     canvas = frame_bgr.copy()
     h, w = canvas.shape[:2]
 
-    for det in event.detections:
+    # Prioritize CRITICAL/HIGH and highest-confidence detections for text tags
+    sev_weight = {"CRITICAL": 3, "HIGH": 2, "MEDIUM": 1, "INFO": 0}
+    ordered = sorted(
+        event.detections,
+        key=lambda d: (sev_weight.get(d.severity, 0), d.confidence),
+        reverse=True,
+    )
+    placed_labels: list[tuple[int, int, int, int]] = []
+
+    for idx, det in enumerate(ordered):
         color = _SEVERITY_COLOR.get(det.severity, (212, 238, 18))
-        x1, y1, x2, y2 = int(det.bbox.x1), int(det.bbox.y1), int(det.bbox.x2), int(det.bbox.y2)
-        cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
+        x1 = max(1, min(w - 2, int(det.bbox.x1)))
+        y1 = max(1, min(h - 2, int(det.bbox.y1)))
+        x2 = max(x1 + 4, min(w - 1, int(det.bbox.x2)))
+        y2 = max(y1 + 4, min(h - 1, int(det.bbox.y2)))
 
-        # Corner reticles
-        c_len = max(6, min(14, (x2 - x1) // 3))
-        cv2.line(canvas, (x1, y1), (x1 + c_len, y1), (255, 255, 255), 2)
-        cv2.line(canvas, (x1, y1), (x1, y1 + c_len), (255, 255, 255), 2)
+        # Crisp 4-corner tactical reticle brackets instead of heavy full-frame boxes
+        c_len = max(6, min(14, (x2 - x1) // 3, (y2 - y1) // 3))
+        thick = 2 if idx < 6 else 1
+        cv2.line(canvas, (x1, y1), (x1 + c_len, y1), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x1, y1), (x1, y1 + c_len), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x2, y1), (x2 - c_len, y1), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x2, y1), (x2, y1 + c_len), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x1, y2), (x1 + c_len, y2), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x1, y2), (x1, y2 - c_len), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x2, y2), (x2 - c_len, y2), color, thick, cv2.LINE_AA)
+        cv2.line(canvas, (x2, y2), (x2, y2 - c_len), color, thick, cv2.LINE_AA)
 
-        tag = f"T{det.track_id} {det.attribute_label} {det.confidence:.2f}"
-        (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.42, 1)
-        ty = max(th + 6, y1)
-        cv2.rectangle(canvas, (x1, ty - th - 6), (x1 + tw + 6, ty), (10, 15, 26), -1)
-        cv2.putText(canvas, tag, (x1 + 3, ty - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1, cv2.LINE_AA)
+        # Render concise pill labels on top 6 non-overlapping detections only
+        if idx < 6:
+            short_cls = det.attribute_label.replace("tactical_vehicle", "TACTICAL").replace("two_wheeler", "2W").replace("truck_cargo", "CARGO").upper()
+            tag = f"T{det.track_id} {short_cls} {int(det.confidence * 100)}%"
+            (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.36, 1)
+            lx1 = max(2, min(w - tw - 8, x1))
+            ly2 = max(th + 8, y1 - 2)
+            ly1 = ly2 - th - 5
+            lx2 = lx1 + tw + 6
+            overlaps = any(
+                not (lx2 < px1 or lx1 > px2 or ly2 < py1 or ly1 > py2)
+                for (px1, py1, px2, py2) in placed_labels
+            )
+            if not overlaps:
+                placed_labels.append((lx1, ly1, lx2, ly2))
+                cv2.rectangle(canvas, (lx1, ly1), (lx2, ly2), (6, 11, 20), -1)
+                cv2.rectangle(canvas, (lx1, ly1), (lx2, ly2), color, 1)
+                cv2.putText(canvas, tag, (lx1 + 3, ly2 - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.36, color, 1, cv2.LINE_AA)
 
         vx, vy = det.velocity_px_s
-        cx = int((x1 + x2) * 0.5)
-        cy = int((y1 + y2) * 0.5)
-        tip = (int(cx + max(-35.0, min(35.0, vx * 0.35))), int(cy + max(-35.0, min(35.0, vy * 0.35))))
-        cv2.arrowedLine(canvas, (cx, cy), tip, color, 1, tipLength=0.35)
+        if abs(vx) > 2.5 or abs(vy) > 2.5:
+            cx = int((x1 + x2) * 0.5)
+            cy = int((y1 + y2) * 0.5)
+            tip = (int(cx + max(-28.0, min(28.0, vx * 0.32))), int(cy + max(-28.0, min(28.0, vy * 0.32))))
+            cv2.arrowedLine(canvas, (cx, cy), tip, color, 1, tipLength=0.35)
 
-    # Top HUD strip
-    cv2.rectangle(canvas, (0, 0), (w, 26), (8, 12, 22), -1)
-    hud_left = f"{event.camera_id} | {event.sector} | TRACKS: {len(event.detections)}"
-    hud_right = f"{event.inference_ms:.1f} ms | {event.fps_estimate:.0f} FPS"
-    cv2.putText(canvas, hud_left, (8, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (235, 240, 245), 1, cv2.LINE_AA)
-    cv2.putText(canvas, hud_right, (w - 155, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (18, 238, 212), 1, cv2.LINE_AA)
-
+    # Subtle 2px perimeter glow border if intrusion alert active (HUD overlays carry all text cleanly)
     if event.alert_triggered:
-        cv2.rectangle(canvas, (0, h - 22), (w, h), (40, 18, 110), -1)
-        cv2.putText(
-            canvas,
-            f"ALERT [{event.severity}]: {event.alert_reason or ''}"[:74],
-            (8, h - 7),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.40,
-            (255, 220, 220),
-            1,
-            cv2.LINE_AA,
-        )
+        border_col = _SEVERITY_COLOR.get(event.severity, (68, 68, 239))
+        cv2.rectangle(canvas, (1, 1), (w - 2, h - 2), border_col, 2)
     return canvas
 
 

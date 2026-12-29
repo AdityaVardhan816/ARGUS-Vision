@@ -78,3 +78,42 @@ export interface BenchmarkReport {
   mean_ms: number;
   throughput_fps: number;
 }
+
+export interface QuantizedBenchNode {
+  path: string;
+  size_kb: number;
+  p50_ms: number;
+  p95_ms: number;
+  mean_ms: number;
+  fps: number;
+  logit_mae_vs_fp32?: number;
+}
+
+export interface ModelArtifactsSummary {
+  classifier_metrics?: {
+    arch: string;
+    num_classes: number;
+    classes: string[];
+    best_val_acc: number;
+    epochs: number;
+    history: Array<{ epoch: number; train_loss: number; train_acc: number; val_acc: number }>;
+  } | null;
+  quantization_benchmark?: {
+    fp32?: QuantizedBenchNode;
+    int8?: QuantizedBenchNode;
+  } | null;
+  detector_classes?: string[] | null;
+  curation_report?: {
+    sources?: Record<string, string>;
+    parsed_images?: Record<string, number>;
+    cleaning_audit?: Record<string, number>;
+    curated_splits?: {
+      yolo_images?: Record<string, number>;
+      chip_splits?: Record<string, number>;
+      boxes_per_class?: Record<string, number>;
+    };
+  } | null;
+  detector_exists: boolean;
+  classifier_fp32_exists: boolean;
+  classifier_int8_exists: boolean;
+}

@@ -3,6 +3,7 @@ import type {
   CameraSummary,
   ControlPlaneStats,
   FrameInferenceEvent,
+  ModelArtifactsSummary,
   TacticalAlert,
   TriageStatus,
 } from '../types';
@@ -65,6 +66,12 @@ export async function inferUploadedFrame(
     { method: 'POST', body: fd },
   );
   if (!res.ok) throw new Error('Image inference failed');
+  return res.json();
+}
+
+export async function fetchModelSummary(): Promise<ModelArtifactsSummary | null> {
+  const res = await fetch(`${VISION_BASE}/api/v1/models/summary`);
+  if (!res.ok) return null;
   return res.json();
 }
 

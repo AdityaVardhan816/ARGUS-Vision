@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections.abc import AsyncIterator
@@ -165,6 +166,31 @@ def create_app(
             "p99_ms": round(float(np.percentile(arr, 99)), 2),
             "mean_ms": round(mean_ms, 2),
             "throughput_fps": round(1000.0 / max(0.1, mean_ms), 1),
+        }
+
+    @app.get("/api/v1/models/summary")
+    def model_artifacts_summary() -> dict[str, object]:
+        root = Path(__file__).resolve().parents[3]
+        artifacts_dir = root / "models" / "artifacts"
+        curation_file = root / "data" / "generated" / "isr_yolo" / "curation_report.json"
+
+        def _load_json(path: Path) -> object | None:
+            if not path.exists():
+                return None
+            try:
+                loaded: object = json.loads(path.read_text(encoding="utf-8"))
+                return loaded
+            except (OSError, json.JSONDecodeError):
+                return None
+
+        return {
+            "classifier_metrics": _load_json(artifacts_dir / "classifier_metrics.json"),
+            "quantization_benchmark": _load_json(artifacts_dir / "benchmark_report.json"),
+            "detector_classes": _load_json(artifacts_dir / "detector_classes.json"),
+            "curation_report": _load_json(curation_file),
+            "detector_exists": (artifacts_dir / "argus_detector.onnx").exists(),
+            "classifier_fp32_exists": (artifacts_dir / "argus_resnet18.onnx").exists(),
+            "classifier_int8_exists": (artifacts_dir / "argus_resnet18_int8.onnx").exists(),
         }
 
     app.state.stream_manager = manager

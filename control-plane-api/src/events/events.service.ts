@@ -14,7 +14,7 @@ export interface StreamEnvelope {
 @Injectable()
 export class EventsService {
   private readonly maxEvents = 300;
-  private readonly maxAlerts = 120;
+  private readonly maxAlerts = 500;
   private readonly events: FrameInferenceEvent[] = [];
   private readonly latestByCamera = new Map<string, FrameInferenceEvent>();
   private readonly alerts: TacticalAlert[] = [];
@@ -40,12 +40,12 @@ export class EventsService {
 
     let createdAlert: TacticalAlert | null = null;
     if (event.alert_triggered && event.alert_reason) {
-      const dedupeKey = `${event.camera_id}:${event.severity}:${event.alert_reason}`;
+      const dedupeKey = `${event.camera_id}:${event.severity}`;
       const nowMs = Date.now();
       const prevMs = this.lastAlertTimeByKey.get(dedupeKey) ?? 0;
 
-      // Cooldown prevents flooding operators with identical consecutive-frame alerts
-      if (nowMs - prevMs >= 4000) {
+      // Cooldown prevents flooding operators when track IDs shift frame-to-frame
+      if (nowMs - prevMs >= 6000) {
         this.lastAlertTimeByKey.set(dedupeKey, nowMs);
         createdAlert = {
           alert_id: `alrt_${nowMs.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
