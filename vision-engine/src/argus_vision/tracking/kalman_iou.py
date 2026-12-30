@@ -40,11 +40,11 @@ class _BoxKalmanFilter:
 
     def __init__(self, bbox_xyxy: tuple[float, float, float, float]) -> None:
         cx, cy, w, h = self._to_cxcywh(bbox_xyxy)
-        self.x = np.array([cx, cy, w, h, 0.0, 0.0], dtype=np.float32)
-        self.P = np.diag([16.0, 16.0, 25.0, 25.0, 100.0, 100.0]).astype(np.float32)
-        self.Q = np.diag([1.0, 1.0, 1.5, 1.5, 8.0, 8.0]).astype(np.float32)
-        self.R = np.diag([4.0, 4.0, 6.0, 6.0]).astype(np.float32)
-        self.H = np.eye(4, 6, dtype=np.float32)
+        self.x = np.array([cx, cy, w, h, 0.0, 0.0], dtype=np.float64)
+        self.P = np.diag([16.0, 16.0, 25.0, 25.0, 100.0, 100.0]).astype(np.float64)
+        self.Q = np.diag([1.0, 1.0, 1.5, 1.5, 8.0, 8.0]).astype(np.float64)
+        self.R = np.diag([4.0, 4.0, 6.0, 6.0]).astype(np.float64)
+        self.H = np.eye(4, 6, dtype=np.float64)
 
     @staticmethod
     def _to_cxcywh(b: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
@@ -53,7 +53,7 @@ class _BoxKalmanFilter:
         return ((b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5, w, h)
 
     def predict(self, dt: float) -> tuple[float, float, float, float]:
-        f = np.eye(6, dtype=np.float32)
+        f = np.eye(6, dtype=np.float64)
         f[0, 4] = dt
         f[1, 5] = dt
         self.x = f @ self.x
@@ -61,12 +61,12 @@ class _BoxKalmanFilter:
         return self.bbox_xyxy
 
     def update(self, bbox_xyxy: tuple[float, float, float, float]) -> None:
-        z = np.array(self._to_cxcywh(bbox_xyxy), dtype=np.float32)
+        z = np.array(self._to_cxcywh(bbox_xyxy), dtype=np.float64)
         y = z - (self.H @ self.x)
         s = self.H @ self.P @ self.H.T + self.R
         k = self.P @ self.H.T @ np.linalg.inv(s)
         self.x = self.x + k @ y
-        eye = np.eye(6, dtype=np.float32)
+        eye = np.eye(6, dtype=np.float64)
         self.P = (eye - k @ self.H) @ self.P
 
     @property

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, cast
 
 import cv2
 import numpy as np
@@ -77,8 +77,8 @@ class SyntheticISRSource:
                 cv2.rectangle(img, (x, 218), (x + 28, 222), (140, 145, 150), -1)
 
         noise = rng.integers(-6, 7, size=img.shape, dtype=np.int16)
-        img = np.clip(img.astype(np.int16) + noise, 0, 255).astype(np.uint8)
-        return img
+        cleaned = np.clip(img.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+        return cast(np.ndarray, cleaned)
 
     def read(self) -> np.ndarray:
         frame = self._base.copy()
